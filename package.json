@@ -1,0 +1,60 @@
+{
+  "name": "leadgen-pro",
+  "version": "2.0.0",
+  "description": "Google Maps Lead Generation by GoravAI",
+  "author": "GoravAI <contact@gorav.click>",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "click.gorav.leadgenpro",
+    "productName": "LeadGen Pro",
+    "copyright": "© 2025 GoravAI — gorav.click",
+    "forceCodeSigning": false,
+    "directories": {
+      "output": "release"
+    },
+    "extraResources": [
+      {
+        "from": "dist/bot.exe",
+        "to": "bot.exe"
+      },
+      {
+        "from": "C:/Users/Dell/AppData/Local/ms-playwright/chromium-1208/chrome-win64",
+        "to": "browsers/chromium/chrome-win64"
+      }
+    ],
+    "files": [
+      "electron/**/*",
+      "frontend/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/assets/icon.ico",
+      "signingHashAlgorithms": null,
+      "sign": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LeadGen Pro"
+    }
+  }
+}

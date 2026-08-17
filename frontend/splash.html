@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #0a0a0f;
+        color: #e4e4f0;
+        font-family: "Segoe UI", sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        user-select: none;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 255, 136, 0.1) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: glow 2.5s ease-in-out infinite;
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0.8;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.4);
+          opacity: 0.3;
+        }
+      }
+      .logo-wrap {
+        animation: drop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        margin-bottom: 20px;
+      }
+      @keyframes drop-in {
+        from {
+          opacity: 0;
+          transform: translateY(-30px) scale(0.7);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* GoravAI text logo */
+      .brand {
+        font-family: "Segoe UI", sans-serif;
+        font-size: 42px;
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        line-height: 1;
+      }
+      .brand .gorav {
+        color: #ffffff;
+      }
+      .brand .ai {
+        color: #2563eb;
+      }
+
+      .tagline {
+        font-size: 11px;
+        color: #6b6b8a;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        margin-top: 6px;
+        text-align: center;
+        animation: fade-up 0.5s ease 0.5s both;
+      }
+      .product-name {
+        font-size: 13px;
+        color: #4a4a6a;
+        font-family: "Courier New", monospace;
+        margin-top: 4px;
+        text-align: center;
+        animation: fade-up 0.5s ease 0.7s both;
+      }
+      .product-name span {
+        color: #00ff88;
+      }
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .loader-wrap {
+        margin-top: 32px;
+        animation: fade-up 0.5s ease 0.9s both;
+      }
+      .loader-bar {
+        width: 220px;
+        height: 3px;
+        background: #1a1a2e;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .loader-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00ff88, #2563eb);
+        border-radius: 2px;
+        animation: load 3s ease-in-out forwards;
+      }
+      @keyframes load {
+        0% {
+          width: 0%;
+        }
+        50% {
+          width: 65%;
+        }
+        85% {
+          width: 88%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+      .load-text {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 11px;
+        color: #3a3a5a;
+        font-family: "Courier New", monospace;
+        animation: blink 1.2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .credit {
+        position: absolute;
+        bottom: 16px;
+        font-size: 10px;
+        color: #252535;
+        letter-spacing: 0.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="logo-wrap">
+      <div class="brand">
+        <span class="gorav">Gorav</span><span class="ai">AI</span>
+      </div>
+    </div>
+    <div class="tagline">AI Agent Creator & Automation</div>
+    <div class="product-name">
+      LeadGen<span>Pro</span> — Google Maps Extractor
+    </div>
+    <div class="loader-wrap">
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+      <div class="load-text" id="lt">Initializing backend...</div>
+    </div>
+    <div class="credit">gorav.click</div>
+    <script>
+      const msgs = [
+        "Initializing backend...",
+        "Starting Playwright...",
+        "Loading extractors...",
+        "Almost ready...",
+      ];
+      let i = 0;
+      const el = document.getElementById("lt");
+      setInterval(() => {
+        i = (i + 1) % msgs.length;
+        el.textContent = msgs[i];
+      }, 800);
+    </script>
+  </body>
+</html>

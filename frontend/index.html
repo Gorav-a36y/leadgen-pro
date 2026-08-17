@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeadGen Pro — GoravAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0a0a0f;
+        --panel: #111118;
+        --card: #16161f;
+        --border: #252535;
+        --accent: #00ff88;
+        --blue: #2563eb;
+        --accent3: #f59e0b;
+        --danger: #ef4444;
+        --text: #e4e4f0;
+        --muted: #6b6b8a;
+        --mono: "Space Mono", monospace;
+        --sans: "Syne", sans-serif;
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        overflow: hidden;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        grid-template-rows: 48px 1fr 32px;
+        height: 100vh;
+      }
+
+      /* ── Titlebar ── */
+      .titlebar {
+        grid-column: 1/-1;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        gap: 10px;
+        -webkit-app-region: drag;
+        user-select: none;
+      }
+      .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        line-height: 1;
+      }
+      .brand-logo .g {
+        color: #fff;
+        font-weight: 900;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      .brand-logo .ai {
+        color: #2563eb;
+        font-weight: 900;
+        font-size: 18px;
+      }
+      .title-sep {
+        width: 1px;
+        height: 20px;
+        background: var(--border);
+        margin: 0 10px;
+      }
+      .title-product {
+        font-family: var(--sans);
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+      }
+      .title-product span {
+        color: var(--accent);
+      }
+      .title-badge {
+        font-family: var(--mono);
+        font-size: 9px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+      .titlebar-mid {
+        flex: 1;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 9px;
+        color: #2a2a3a;
+        letter-spacing: 0.18em;
+        -webkit-app-region: drag;
+      }
+      .titlebar-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        -webkit-app-region: no-drag;
+      }
+      .t-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-right: 8px;
+      }
+      .sdot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .sdot.running {
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+        animation: pd 1.5s ease-in-out infinite;
+      }
+      @keyframes pd {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .wbtn {
+        width: 28px;
+        height: 28px;
+        border-radius: 5px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-app-region: no-drag;
+        transition: background 0.15s;
+      }
+      .wbtn:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .wbtn.cls:hover {
+        background: var(--danger);
+      }
+      .wbtn svg {
+        width: 11px;
+        height: 11px;
+        stroke: #6b6b8a;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+      .wbtn.cls:hover svg {
+        stroke: #fff;
+      }
+
+      /* ── Sidebar ── */
+      .sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        grid-row: 2;
+      }
+      .sidebar-inner {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+      .slabel {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 7px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .slabel::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .field label {
+        font-size: 9px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .field input,
+      .field select {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 8px 10px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        width: 100%;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.07);
+      }
+      .field input::placeholder {
+        color: var(--muted);
+      }
+      .delay-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .dc {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+      }
+      .dc:hover {
+        border-color: var(--muted);
+      }
+      .dc.active {
+        border-color: var(--accent);
+        background: rgba(0, 255, 136, 0.05);
+      }
+      .dc .di {
+        font-size: 15px;
+        margin-bottom: 2px;
+      }
+      .dc .dn {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 11px;
+        color: var(--text);
+      }
+      .dc .dt {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+      .dc.active .dn {
+        color: var(--accent);
+      }
+      .eta-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 11px;
+      }
+      .eta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .eta-lbl {
+        font-size: 9px;
+        color: var(--muted);
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .countdown {
+        font-family: var(--mono);
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .eta-sub {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--muted);
+      }
+      .prog-track {
+        height: 3px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 9px;
+      }
+      .prog-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--blue));
+        border-radius: 2px;
+        transition: width 0.5s ease;
+        width: 0%;
+      }
+      .btn {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.05em;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        padding: 10px 16px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+      }
+      .btn-start {
+        background: var(--accent);
+        color: #000;
+      }
+      .btn-start:hover:not(:disabled) {
+        background: #00e07a;
+        box-shadow: 0 0 18px rgba(0, 255, 136, 0.2);
+        transform: translateY(-1px);
+      }
+      .btn-start:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn-stop {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+      .btn-stop:hover {
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .btn-exp {
+        background: transparent;
+        color: var(--accent3);
+        border: 1px solid var(--accent3);
+        font-size: 11px;
+        padding: 7px 13px;
+        width: auto;
+      }
+      .btn-exp:hover:not(:disabled) {
+        background: rgba(245, 158, 11, 0.08);
+      }
+      .btn-exp:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      .log-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        height: 95px;
+        overflow-y: auto;
+        padding: 6px 8px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+      .log-entry {
+        padding: 2px 0;
+        display: flex;
+        gap: 6px;
+        animation: si 0.2s ease;
+      }
+      @keyframes si {
+        from {
+          opacity: 0;
+          transform: translateX(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .lt {
+        color: #2a2a40;
+        flex-shrink: 0;
+      }
+      .lm {
+        color: var(--muted);
+      }
+      .lm.s {
+        color: var(--accent);
+      }
+      .lm.w {
+        color: var(--accent3);
+      }
+      .lm.e {
+        color: var(--danger);
+      }
+
+      /* ── Main ── */
+      .main {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg);
+        grid-row: 2;
+      }
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .sc {
+        background: var(--panel);
+        padding: 11px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .sn {
+        font-family: var(--mono);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+        transition: color 0.3s;
+      }
+      .sn.hl {
+        color: var(--accent);
+      }
+      .sd {
+        font-size: 9px;
+        color: var(--muted);
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .tbl-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .tbl-title {
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .tbl-badge {
+        font-family: var(--mono);
+        font-size: 9px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+      .rpill {
+        display: none;
+        align-items: center;
+        gap: 5px;
+        background: rgba(0, 255, 136, 0.07);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        border-radius: 100px;
+        padding: 3px 9px;
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--accent);
+      }
+      .rpill.vis {
+        display: flex;
+      }
+      .rbar {
+        display: flex;
+        gap: 2px;
+      }
+      .rbar span {
+        width: 2px;
+        height: 8px;
+        background: var(--accent);
+        border-radius: 2px;
+        animation: bb 1s ease-in-out infinite;
+      }
+      .rbar span:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .rbar span:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      @keyframes bb {
+        0%,
+        100% {
+          transform: scaleY(0.3);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+      .tbl-wrap {
+        flex: 1;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      thead tr {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      thead th {
+        background: var(--panel);
+        padding: 8px 13px;
+        text-align: left;
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        font-weight: 400;
+      }
+      tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: background 0.15s;
+        animation: ri 0.3s ease;
+      }
+      @keyframes ri {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      tbody td {
+        padding: 9px 13px;
+        vertical-align: middle;
+        color: var(--text);
+        max-width: 200px;
+      }
+      .cn {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        width: 32px;
+      }
+      .cname {
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .clink a {
+        color: var(--accent);
+        text-decoration: none;
+        font-family: var(--mono);
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        max-width: 150px;
+      }
+      .clink a:hover {
+        text-decoration: underline;
+      }
+      .cph {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: #7dd3fc;
+      }
+      .caddr {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        max-width: 170px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cempty {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: #2a2a40;
+      }
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 9px;
+      }
+      .ei {
+        font-size: 40px;
+        opacity: 0.25;
+      }
+      .et {
+        font-weight: 700;
+        font-size: 14px;
+        color: #3a3a5c;
+      }
+      .es {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: #252535;
+      }
+
+      /* ── Footer ── */
+      .footer {
+        grid-column: 1/-1;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        height: 32px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: #2a2a40;
+        user-select: none;
+      }
+      .footer-l,
+      .footer-r {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .footer a {
+        color: #3a3a5c;
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+      .footer a:hover {
+        color: var(--accent);
+      }
+      .fdot {
+        color: #1a1a2e;
+      }
+      .brand-sm .g {
+        color: #ccc;
+        font-weight: 700;
+      }
+      .brand-sm .ai {
+        color: #2563eb;
+        font-weight: 700;
+      }
+
+      /* ── Modal base ── */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform: translateY(18px);
+        transition: transform 0.25s;
+      }
+      .overlay.open .modal {
+        transform: translateY(0);
+      }
+      .mhdr {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .mtitle {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--text);
+      }
+      .mclose {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 17px;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 4px;
+        transition: background 0.15s;
+        line-height: 1;
+      }
+      .mclose:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+      .mbody {
+        padding: 18px;
+        overflow-y: auto;
+        font-size: 11px;
+        line-height: 1.75;
+        color: var(--muted);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+      .mbody h3 {
+        color: var(--text);
+        font-size: 11px;
+        margin: 14px 0 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .mbody p {
+        margin-bottom: 8px;
+      }
+
+      /* ── Privacy install modal ── */
+      #installModal .modal {
+        width: 500px;
+      }
+      .install-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        margin-bottom: 16px;
+      }
+      .install-brand .g {
+        color: #fff;
+        font-weight: 900;
+        font-size: 28px;
+      }
+      .install-brand .ai {
+        color: #2563eb;
+        font-weight: 900;
+        font-size: 28px;
+      }
+      .install-title {
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+      .install-sub {
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 18px;
+        font-family: var(--mono);
+      }
+      .privacy-scroll {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        height: 200px;
+        overflow-y: auto;
+        padding: 12px 14px;
+        font-size: 11px;
+        line-height: 1.7;
+        color: var(--muted);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+        margin-bottom: 14px;
+      }
+      .privacy-scroll h3 {
+        color: var(--text);
+        font-size: 11px;
+        margin: 12px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .privacy-scroll h3:first-child {
+        margin-top: 0;
+      }
+      .privacy-scroll p {
+        margin-bottom: 8px;
+      }
+      .privacy-scroll .warn {
+        color: var(--danger);
+        font-weight: 700;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: 5px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+      .agree-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 16px;
+        cursor: pointer;
+      }
+      .agree-row input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-top: 1px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .agree-text {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .agree-text a {
+        color: var(--accent);
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .agree-text a:hover {
+        text-decoration: underline;
+      }
+      .btn-agree {
+        background: var(--accent);
+        color: #000;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 13px;
+        border: none;
+        border-radius: 7px;
+        padding: 12px;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-agree:hover:not(:disabled) {
+        background: #00e07a;
+        transform: translateY(-1px);
+      }
+      .btn-agree:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      /* ── Marketing popup ── */
+      #marketingModal .modal {
+        width: 520px;
+        background: linear-gradient(145deg, #0f0f1a, #111128);
+        border: 1px solid #1e1e35;
+      }
+      .mkt-header {
+        background: linear-gradient(135deg, #0a0a1f, #0d0d2a);
+        padding: 20px 20px 16px;
+        border-bottom: 1px solid #1e1e35;
+        position: relative;
+      }
+      .mkt-brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+      .mkt-brand .g {
+        color: #fff;
+        font-weight: 900;
+        font-size: 22px;
+      }
+      .mkt-brand .ai {
+        color: #2563eb;
+        font-weight: 900;
+        font-size: 22px;
+      }
+      .mkt-brand-sub {
+        font-size: 10px;
+        color: #4a4a6a;
+        font-family: "Space Mono", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .mkt-badge {
+        display: inline-block;
+        background: linear-gradient(90deg, #00ff88, #2563eb);
+        color: #000;
+        font-weight: 800;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        padding: 3px 10px;
+        border-radius: 100px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+      .mkt-offer-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.3;
+        margin-bottom: 6px;
+      }
+      .mkt-offer-price {
+        font-family: "Space Mono", monospace;
+      }
+      .mkt-offer-price .amt {
+        font-size: 28px;
+        color: #00ff88;
+        font-weight: 700;
+      }
+      .mkt-offer-price .per {
+        font-size: 12px;
+        color: #6b6b8a;
+      }
+      .mkt-body {
+        padding: 16px 20px;
+      }
+      .mkt-features {
+        list-style: none;
+        margin-bottom: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .mkt-features li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: #a0a0c0;
+      }
+      .mkt-features li::before {
+        content: "✓";
+        color: #00ff88;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .mkt-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 14px 0;
+      }
+      .mkt-services-title {
+        font-size: 10px;
+        color: var(--muted);
+        font-family: "Space Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 10px;
+      }
+      .mkt-services {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .mkt-tag {
+        background: #16161f;
+        border: 1px solid #252535;
+        border-radius: 5px;
+        padding: 4px 10px;
+        font-size: 10px;
+        color: #8080a0;
+        font-family: "Space Mono", monospace;
+      }
+      .mkt-cta {
+        display: flex;
+        gap: 8px;
+      }
+      .mkt-btn-wa {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #25d366;
+        color: #000;
+        font-weight: 700;
+        font-size: 12px;
+        border: none;
+        border-radius: 7px;
+        padding: 11px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Syne", sans-serif;
+      }
+      .mkt-btn-wa:hover {
+        background: #20c05a;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3);
+      }
+      .mkt-btn-web {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        font-weight: 700;
+        font-size: 12px;
+        border-radius: 7px;
+        padding: 11px 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Syne", sans-serif;
+      }
+      .mkt-btn-web:hover {
+        background: rgba(0, 255, 136, 0.07);
+      }
+      .mkt-close-text {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 10px;
+        color: #2a2a40;
+        cursor: pointer;
+        font-family: "Space Mono", monospace;
+        transition: color 0.2s;
+      }
+      .mkt-close-text:hover {
+        color: var(--muted);
+      }
+
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- ── Titlebar ── -->
+      <header class="titlebar">
+        <div class="brand-logo">
+          <span class="g">Gorav</span><span class="ai">AI</span>
+        </div>
+        <div class="title-sep"></div>
+        <div class="title-product">LEADGEN<span>PRO</span></div>
+        <div class="title-badge">v2.0</div>
+        <div class="titlebar-mid">GOOGLE MAPS LEAD EXTRACTOR</div>
+        <div class="titlebar-right">
+          <div class="t-status">
+            <div class="sdot" id="sdot"></div>
+            <span id="stxt">IDLE</span>
+          </div>
+          <button
+            class="wbtn"
+            onclick="window.electronAPI && window.electronAPI.minimize()"
+            title="Minimize"
+          >
+            <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" /></svg>
+          </button>
+          <button
+            class="wbtn"
+            onclick="window.electronAPI && window.electronAPI.maximize()"
+            title="Maximize"
+          >
+            <svg viewBox="0 0 12 12">
+              <rect x="2" y="2" width="8" height="8" rx="1" />
+            </svg>
+          </button>
+          <button
+            class="wbtn cls"
+            onclick="window.electronAPI && window.electronAPI.close()"
+            title="Close"
+          >
+            <svg viewBox="0 0 12 12">
+              <line x1="2" y1="2" x2="10" y2="10" />
+              <line x1="10" y1="2" x2="2" y2="10" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ── Sidebar ── -->
+      <aside class="sidebar">
+        <div class="sidebar-inner">
+          <div>
+            <div class="slabel">Search Query</div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div class="field">
+                <label>Business Niche</label
+                ><input
+                  type="text"
+                  id="niche"
+                  placeholder="AI Institute, Dental Clinic..."
+                />
+              </div>
+              <div class="field">
+                <label>Location</label
+                ><input
+                  type="text"
+                  id="location"
+                  placeholder="New York, London..."
+                />
+              </div>
+              <div class="field">
+                <label>Lead Limit</label
+                ><input type="number" id="limit" value="10" min="1" max="500" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="slabel">Bot Speed / Safety</div>
+            <div class="delay-grid">
+              <div class="dc" data-p="fast" onclick="selDelay('fast')">
+                <div class="di">⚡</div>
+                <div class="dn">Fast</div>
+                <div class="dt">~18s/result</div>
+              </div>
+              <div
+                class="dc active"
+                data-p="normal"
+                onclick="selDelay('normal')"
+              >
+                <div class="di">🚶</div>
+                <div class="dn">Normal</div>
+                <div class="dt">~28s/result</div>
+              </div>
+              <div class="dc" data-p="slow" onclick="selDelay('slow')">
+                <div class="di">🐢</div>
+                <div class="dn">Slow</div>
+                <div class="dt">~45s/result</div>
+              </div>
+              <div class="dc" data-p="ghost" onclick="selDelay('ghost')">
+                <div class="di">👻</div>
+                <div class="dn">Ghost</div>
+                <div class="dt">~70s/result</div>
+              </div>
+            </div>
+            <div
+              style="
+                margin-top: 6px;
+                font-family: var(--mono);
+                font-size: 9px;
+                color: var(--muted);
+                line-height: 1.5;
+              "
+            >
+              Higher delay = safer from detection
+            </div>
+          </div>
+          <div>
+            <div class="slabel">Queue Status</div>
+            <div class="eta-box">
+              <div class="eta-row">
+                <span class="eta-lbl">Time Remaining</span>
+                <div class="countdown" id="cd">00:00</div>
+              </div>
+              <div style="display: flex; justify-content: space-between">
+                <div class="eta-sub" id="epl">0 / 0 leads</div>
+                <div class="eta-sub" id="epp">—</div>
+              </div>
+              <div class="prog-track" style="margin-top: 9px">
+                <div class="prog-fill" id="pf"></div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-top: 5px;
+                "
+              >
+                <span class="eta-sub" id="ppct">0%</span>
+                <span class="eta-sub" id="cst">Ready</span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <button class="btn btn-start" id="startBtn" onclick="startBot()">
+              ▶ Start Bot
+            </button>
+            <button
+              class="btn btn-stop"
+              id="stopBtn"
+              onclick="stopBot()"
+              style="display: none"
+            >
+              ⏹ Stop Bot
+            </button>
+          </div>
+          <div>
+            <div class="slabel">Live Log</div>
+            <div class="log-box" id="logBox"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Main ── -->
+      <main class="main">
+        <div class="stats-bar">
+          <div class="sc">
+            <div class="sn" id="s0">0</div>
+            <div class="sd">Leads Collected</div>
+          </div>
+          <div class="sc">
+            <div class="sn" id="s1">0</div>
+            <div class="sd">With Phone</div>
+          </div>
+          <div class="sc">
+            <div class="sn" id="s2">0</div>
+            <div class="sd">With Website</div>
+          </div>
+          <div class="sc">
+            <div class="sn" id="s3">0</div>
+            <div class="sd">With Address</div>
+          </div>
+        </div>
+        <div class="tbl-header">
+          <div class="tbl-title">
+            EXTRACTED LEADS
+            <span class="tbl-badge" id="tbadge">0 results</span>
+            <div class="rpill" id="rpill">
+              <div class="rbar"><span></span><span></span><span></span></div>
+              SCRAPING
+            </div>
+          </div>
+          <button class="btn btn-exp" id="expBtn" onclick="dlExcel()" disabled>
+            ⬇ Export Excel
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <div id="emptyState" class="empty-state">
+            <div class="ei">🗺</div>
+            <div class="et">No leads yet</div>
+            <div class="es">Configure search → Start Bot</div>
+          </div>
+          <table id="leadsTable" style="display: none">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Business Name</th>
+                <th>Phone</th>
+                <th>Website</th>
+                <th>Address</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- ── Footer ── -->
+      <footer class="footer">
+        <div class="footer-l">
+          <span class="brand-sm"
+            ><span class="g">Gorav</span><span class="ai">AI</span></span
+          >
+          <span class="fdot">·</span>
+          <a onclick="openSite()">gorav.click</a>
+          <span class="fdot">·</span>
+          <a onclick="openPrivacy()">Privacy Policy</a>
+          <span class="fdot">·</span>
+          <a onclick="openMarketing()">Our Services</a>
+        </div>
+        <div class="footer-r">
+          <span>LeadGen Pro v2.0</span>
+          <span class="fdot">·</span>
+          <span>Created by <span style="color: #3a3a6a">GoravAI</span></span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ── Install / Privacy Agreement Modal (shows on first run) ── -->
+    <div class="overlay" id="installModal">
+      <div class="modal" style="width: 480px">
+        <div class="mbody" style="padding: 28px 28px 24px">
+          <div class="install-brand">
+            <span class="g">Gorav</span><span class="ai">AI</span>
+          </div>
+          <div class="install-title">Welcome to LeadGen Pro</div>
+          <div class="install-sub">
+            Please read and accept our Privacy Policy to continue
+          </div>
+
+          <div class="privacy-scroll" id="privacyScroll">
+            <div class="warn">
+              ⚠️ IMPORTANT DISCLAIMER: This tool scrapes publicly available data
+              from Google Maps using an automated bot. If the bot is detected,
+              Google may temporarily or permanently ban your IP address. GoravAI
+              is NOT responsible for any IP bans, account restrictions, or legal
+              consequences resulting from misuse of this software. Use
+              responsibly and at your own risk.
+            </div>
+
+            <h3>1. Data Collection</h3>
+            <p>
+              LeadGen Pro scrapes publicly available business information from
+              Google Maps including business names, phone numbers, websites, and
+              addresses. We do not collect any personal user data.
+            </p>
+
+            <h3>2. Data Storage</h3>
+            <p>
+              All scraped data is stored locally on your device only. No data is
+              transmitted to GoravAI servers. You have full control over your
+              data.
+            </p>
+
+            <h3>3. Responsible Use</h3>
+            <p>
+              You agree to use LeadGen Pro responsibly and in compliance with
+              Google's Terms of Service and applicable laws in your
+              jurisdiction. Do not use this tool to spam or harass individuals.
+            </p>
+
+            <h3>4. IP Address Risk</h3>
+            <p>
+              Automated scraping may result in your IP address being flagged or
+              banned by Google. GoravAI accepts no liability for any such bans
+              or restrictions. Use Ghost mode and rotate IPs if needed.
+            </p>
+
+            <h3>5. No Warranty</h3>
+            <p>
+              This software is provided "as is" without warranty of any kind.
+              GoravAI makes no guarantees about the accuracy or completeness of
+              scraped data.
+            </p>
+
+            <h3>6. Contact</h3>
+            <p>
+              For support or questions, visit
+              <a onclick="openSite()" style="color: #00ff88; cursor: pointer"
+                >gorav.click</a
+              >
+            </p>
+          </div>
+
+          <label class="agree-row" id="agreeRow">
+            <input type="checkbox" id="agreeCheck" onchange="checkAgree()" />
+            <span class="agree-text">
+              I have read and agree to the
+              <a onclick="openSite()">Privacy Policy</a> and understand the IP
+              ban risk. I will use this software responsibly.
+            </span>
+          </label>
+
+          <button
+            class="btn-agree"
+            id="agreeBtn"
+            disabled
+            onclick="acceptPrivacy()"
+          >
+            ✓ I Agree — Launch LeadGen Pro
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Privacy Policy Modal (footer link) ── -->
+    <div class="overlay" id="privacyModal">
+      <div class="modal" style="width: 540px; max-height: 75vh">
+        <div class="mhdr">
+          <div class="mtitle">Privacy Policy</div>
+          <button class="mclose" onclick="closePrivacy()">✕</button>
+        </div>
+        <div class="mbody">
+          <div
+            style="
+              color: var(--danger);
+              background: rgba(239, 68, 68, 0.08);
+              border: 1px solid rgba(239, 68, 68, 0.2);
+              border-radius: 5px;
+              padding: 10px 12px;
+              margin-bottom: 14px;
+              font-size: 11px;
+              font-weight: 700;
+            "
+          >
+            ⚠️ DISCLAIMER: GoravAI is NOT responsible for IP bans caused by use
+            of this tool. Use at your own risk.
+          </div>
+          <h3>1. Data Collection</h3>
+          <p>
+            LeadGen Pro scrapes publicly available business data from Google
+            Maps. No personal user data is collected.
+          </p>
+          <h3>2. Data Storage</h3>
+          <p>
+            All data stays on your local device. Nothing is sent to GoravAI
+            servers.
+          </p>
+          <h3>3. IP Ban Risk</h3>
+          <p>
+            Automated scraping may result in Google banning your IP address.
+            GoravAI accepts zero liability for this.
+          </p>
+          <h3>4. Responsible Use</h3>
+          <p>
+            Use must comply with Google's Terms of Service and local laws. No
+            spamming or harassment.
+          </p>
+          <h3>5. No Warranty</h3>
+          <p>
+            Software provided "as is". GoravAI makes no guarantees about data
+            accuracy.
+          </p>
+          <h3>6. Contact</h3>
+          <p>
+            Visit
+            <a
+              onclick="openSite()"
+              style="color: var(--accent); cursor: pointer"
+              >gorav.click</a
+            >
+            for support.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Marketing Popup ── -->
+    <div class="overlay" id="marketingModal">
+      <div class="modal">
+        <div class="mkt-header">
+          <button
+            class="mclose"
+            onclick="closeMkt()"
+            style="position: absolute; top: 12px; right: 14px"
+          >
+            ✕
+          </button>
+          <div class="mkt-brand">
+            <span class="g">Gorav</span><span class="ai">AI</span>
+          </div>
+          <div class="mkt-brand-sub">AI Agent Creator & Automation Expert</div>
+          <div style="margin-top: 12px">
+            <div class="mkt-badge">🔥 Special Offer</div>
+            <div class="mkt-offer-title">
+              WhatsApp AI Sales Agent<br />That Works 24/7 For Your Business
+            </div>
+            <div class="mkt-offer-price">
+              <span class="amt">$50</span>
+              <span class="per"
+                >/month &nbsp;·&nbsp; Fully Customized &nbsp;·&nbsp; No Meta
+                Verification Needed &nbsp;·&nbsp; No Separate Number</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="mkt-body">
+          <ul class="mkt-features">
+            <li>Trained on your business — answers like a real sales agent</li>
+            <li>Works 24/7, never misses a lead or inquiry</li>
+            <li>No Meta verification or separate WhatsApp number required</li>
+            <li>Fully customized for your products, services & tone</li>
+            <li>Handles objections, qualifies leads & books appointments</li>
+          </ul>
+          <div class="mkt-divider"></div>
+          <div class="mkt-services-title">All GoravAI Services</div>
+          <div class="mkt-services">
+            <span class="mkt-tag">🤖 Agentic AI & Automation</span>
+            <span class="mkt-tag">📊 Lead Generation</span>
+            <span class="mkt-tag">💬 AI Chatbots</span>
+            <span class="mkt-tag">🎬 AI Video Ads</span>
+            <span class="mkt-tag">🎨 Graphic Designing</span>
+            <span class="mkt-tag">🌐 Web Development</span>
+            <span class="mkt-tag">📈 SEO & Digital Marketing</span>
+            <span class="mkt-tag">🖥 Domain & Hosting</span>
+          </div>
+          <div class="mkt-cta">
+            <button class="mkt-btn-wa" onclick="openWA()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#000">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"
+                />
+                <path
+                  d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.122 1.533 5.858L.057 23.57a.75.75 0 0 0 .937.899l5.876-1.895A11.938 11.938 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.94 9.94 0 0 1-5.082-1.392l-.364-.217-3.773 1.218 1.085-3.965-.236-.38A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"
+                />
+              </svg>
+              WhatsApp Us
+            </button>
+            <button class="mkt-btn-web" onclick="openSite()">
+              🌐 gorav.click
+            </button>
+          </div>
+          <div class="mkt-close-text" onclick="closeMkt()">
+            Maybe later — close this
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const PER = { fast: 18, normal: 28, slow: 45, ghost: 70 };
+      let ws = null,
+        leads = [],
+        selD = "normal",
+        cdTimer = null,
+        eta = 0,
+        running = false;
+
+      // ── Delay ──
+      function selDelay(p) {
+        selD = p;
+        document
+          .querySelectorAll(".dc")
+          .forEach((c) => c.classList.remove("active"));
+        document.querySelector(`[data-p="${p}"]`).classList.add("active");
+        if (!running)
+          setCD(parseInt(document.getElementById("limit").value || 0) * PER[p]);
+        document.getElementById("epp").textContent = `~${PER[p]}s/result`;
+      }
+
+      // ── Countdown ──
+      function setCD(s) {
+        eta = Math.max(0, s);
+        renderCD();
+      }
+      function renderCD() {
+        const m = Math.floor(eta / 60)
+            .toString()
+            .padStart(2, "0"),
+          s = Math.floor(eta % 60)
+            .toString()
+            .padStart(2, "0");
+        document.getElementById("cd").textContent = `${m}:${s}`;
+      }
+      function startCD() {
+        clearInterval(cdTimer);
+        cdTimer = setInterval(() => {
+          if (eta > 0) {
+            eta--;
+            renderCD();
+          }
+        }, 1000);
+      }
+      function stopCD() {
+        clearInterval(cdTimer);
+      }
+
+      // ── Log ──
+      function log(t, c = "") {
+        const b = document.getElementById("logBox"),
+          now = new Date().toLocaleTimeString("en-US", { hour12: false });
+        const d = document.createElement("div");
+        d.className = "log-entry";
+        d.innerHTML = `<span class="lt">${now}</span><span class="lm ${c}">${t}</span>`;
+        b.appendChild(d);
+        b.scrollTop = b.scrollHeight;
+        while (b.children.length > 80) b.removeChild(b.firstChild);
+      }
+
+      // ── Stats ──
+      function updStats() {
+        ["s0", "s1", "s2", "s3"].forEach((id, i) => {
+          const vals = [
+            leads.length,
+            leads.filter((l) => l.phone).length,
+            leads.filter((l) => l.website).length,
+            leads.filter((l) => l.address).length,
+          ];
+          const el = document.getElementById(id);
+          el.textContent = vals[i];
+          el.classList.add("hl");
+          setTimeout(() => el.classList.remove("hl"), 500);
+        });
+        document.getElementById("tbadge").textContent =
+          `${leads.length} results`;
+        document.getElementById("expBtn").disabled = leads.length === 0;
+      }
+
+      // ── Table ──
+      function addRow(lead, idx) {
+        document.getElementById("emptyState").style.display = "none";
+        document.getElementById("leadsTable").style.display = "table";
+        const tr = document.createElement("tr");
+        const trunc = (s, n) => {
+          if (!s) return "";
+          s = s.replace(/^https?:\/\/(www\.)?/, "");
+          return s.length > n ? s.slice(0, n) + "…" : s;
+        };
+        tr.innerHTML = `
+      <td class="cn">${idx}</td>
+      <td class="cname">${lead.name || '<span class="cempty">Unknown</span>'}</td>
+      <td>${lead.phone ? `<span class="cph">${lead.phone}</span>` : '<span class="cempty">—</span>'}</td>
+      <td class="clink">${lead.website ? `<a href="${lead.website}" target="_blank">${trunc(lead.website, 26)}</a>` : '<span class="cempty">—</span>'}</td>
+      <td>${lead.address ? `<span class="caddr" title="${lead.address}">${lead.address}</span>` : '<span class="cempty">—</span>'}`;
+        document.getElementById("tbody").appendChild(tr);
+        tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // ── Running state ──
+      function setRunning(r) {
+        running = r;
+        const dot = document.getElementById("sdot"),
+          txt = document.getElementById("stxt"),
+          pill = document.getElementById("rpill");
+        if (r) {
+          dot.className = "sdot running";
+          txt.textContent = "RUNNING";
+          pill.classList.add("vis");
+          document.getElementById("startBtn").style.display = "none";
+          document.getElementById("stopBtn").style.display = "flex";
+        } else {
+          dot.className = "sdot";
+          txt.textContent = "IDLE";
+          pill.classList.remove("vis");
+          document.getElementById("startBtn").style.display = "flex";
+          document.getElementById("stopBtn").style.display = "none";
+        }
+      }
+
+      // ── WebSocket ──
+      function connectWS(cb) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          cb();
+          return;
+        }
+        ws = new WebSocket("ws://127.0.0.1:8765/ws");
+        ws.onopen = () => {
+          log("Connected", "s");
+          cb();
+        };
+        ws.onerror = () => {
+          log("Cannot connect to backend", "e");
+          setRunning(false);
+          stopCD();
+        };
+        ws.onclose = () => {
+          log("Backend disconnected", "w");
+          setRunning(false);
+          stopCD();
+        };
+        ws.onmessage = (e) => handleMsg(JSON.parse(e.data));
+      }
+
+      function handleMsg(m) {
+        switch (m.type) {
+          case "eta_init":
+            setCD(m.eta_seconds);
+            startCD();
+            log(`ETA: ${m.eta_label}`, "s");
+            break;
+          case "status":
+            log(m.message, m.phase === "error" ? "e" : "");
+            document.getElementById("cst").textContent = m.message.replace(
+              /^.+? /,
+              "",
+            );
+            break;
+          case "progress":
+            document.getElementById("pf").style.width = m.percent + "%";
+            document.getElementById("ppct").textContent = m.percent + "%";
+            document.getElementById("epl").textContent =
+              `${m.current} / ${m.total} leads`;
+            setCD(m.eta_seconds);
+            break;
+          case "lead":
+            leads.push(m.lead);
+            addRow(m.lead, m.index);
+            updStats();
+            log(`✓ ${m.lead.name || "Unknown"}`, "s");
+            break;
+          case "complete":
+            setRunning(false);
+            stopCD();
+            setCD(0);
+            document.getElementById("pf").style.width = "100%";
+            document.getElementById("ppct").textContent = "100%";
+            document.getElementById("cst").textContent = "Complete ✓";
+            log(`✅ Done! ${m.total} leads`, "s");
+            break;
+          case "cancelled":
+            setRunning(false);
+            stopCD();
+            document.getElementById("cst").textContent = "Stopped";
+            log("⛔ Stopped", "w");
+            break;
+          case "error":
+            setRunning(false);
+            stopCD();
+            log("Error: " + m.message, "e");
+            break;
+        }
+      }
+
+      // ── Start/Stop ──
+      function startBot() {
+        const niche = document.getElementById("niche").value.trim();
+        const loc = document.getElementById("location").value.trim();
+        const lim = parseInt(document.getElementById("limit").value) || 10;
+        if (!niche || !loc) {
+          log("Fill Niche and Location", "e");
+          return;
+        }
+        leads = [];
+        document.getElementById("tbody").innerHTML = "";
+        document.getElementById("emptyState").style.display = "flex";
+        document.getElementById("leadsTable").style.display = "none";
+        document.getElementById("pf").style.width = "0%";
+        document.getElementById("ppct").textContent = "0%";
+        document.getElementById("epl").textContent = `0 / ${lim} leads`;
+        ["s0", "s1", "s2", "s3"].forEach(
+          (id) => (document.getElementById(id).textContent = "0"),
+        );
+        document.getElementById("tbadge").textContent = "0 results";
+        document.getElementById("expBtn").disabled = true;
+        setRunning(true);
+        log(`Starting: "${niche}" in "${loc}" — ${lim} leads — ${selD}`);
+        connectWS(() =>
+          ws.send(
+            JSON.stringify({
+              action: "start",
+              niche,
+              location: loc,
+              limit: lim,
+              delay_profile: selD,
+            }),
+          ),
+        );
+      }
+
+      function stopBot() {
+        if (ws && ws.readyState === WebSocket.OPEN)
+          ws.send(JSON.stringify({ action: "cancel" }));
+        setRunning(false);
+        stopCD();
+      }
+
+      // ── Excel ──
+      function dlExcel() {
+        if (!leads.length) return;
+        const rows = leads.map((l, i) => ({
+          "#": i + 1,
+          Name: l.name || "",
+          Phone: l.phone || "",
+          Website: l.website || "",
+          Address: l.address || "",
+        }));
+        const ws2 = XLSX.utils.json_to_sheet(rows);
+        ws2["!cols"] = [
+          { wch: 5 },
+          { wch: 35 },
+          { wch: 20 },
+          { wch: 40 },
+          { wch: 45 },
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws2, "Leads");
+        const n = document.getElementById("niche").value.replace(/\s+/g, "_");
+        const l = document
+          .getElementById("location")
+          .value.replace(/\s+/g, "_");
+        XLSX.writeFile(
+          wb,
+          `Leads_${n}_${l}_${new Date().toISOString().split("T")[0]}.xlsx`,
+        );
+        log(`📥 Exported ${leads.length} leads`, "s");
+      }
+
+      // ── Modals ──
+      function openPrivacy() {
+        document.getElementById("privacyModal").classList.add("open");
+      }
+      function closePrivacy() {
+        document.getElementById("privacyModal").classList.remove("open");
+      }
+      function openSite() {
+        window.open("https://gorav.click", "_blank");
+      }
+      function openWA() {
+        window.open("https://wa.me/923312726787", "_blank");
+      }
+      function openMarketing() {
+        document.getElementById("marketingModal").classList.add("open");
+      }
+
+      document
+        .getElementById("privacyModal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closePrivacy();
+        });
+      document
+        .getElementById("marketingModal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeMkt();
+        });
+
+      // ── Install / Privacy agreement ──
+      function checkAgree() {
+        document.getElementById("agreeBtn").disabled =
+          !document.getElementById("agreeCheck").checked;
+      }
+      function acceptPrivacy() {
+        localStorage.setItem("privacyAccepted", "1");
+        document.getElementById("installModal").classList.remove("open");
+        // Show marketing after accepting
+        const lastMkt = localStorage.getItem("lastMkt");
+        if (lastMkt !== new Date().toDateString()) {
+          setTimeout(() => {
+            document.getElementById("marketingModal").classList.add("open");
+          }, 800);
+        }
+      }
+
+      function closeMkt() {
+        document.getElementById("marketingModal").classList.remove("open");
+        localStorage.setItem("lastMkt", new Date().toDateString());
+      }
+
+      // ── Init ──
+      document.addEventListener("DOMContentLoaded", async () => {
+        selDelay("normal");
+        document.getElementById("limit").addEventListener("input", () => {
+          if (!running)
+            setCD(
+              parseInt(document.getElementById("limit").value || 0) * PER[selD],
+            );
+        });
+        document.getElementById("niche").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("location").focus();
+        });
+        document.getElementById("location").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") startBot();
+        });
+
+        log("LeadGen Pro ready.", "s");
+        log("Created by GoravAI — gorav.click");
+
+        // Show privacy popup
+        const accepted = localStorage.getItem("privacyAccepted");
+        if (!accepted) {
+          document.getElementById("installModal").classList.add("open");
+        } else {
+          // Show marketing once per day
+          const lastMkt = localStorage.getItem("lastMkt");
+          if (lastMkt !== new Date().toDateString()) {
+            setTimeout(() => {
+              document.getElementById("marketingModal").classList.add("open");
+            }, 1500);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
